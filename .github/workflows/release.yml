@@ -1,0 +1,35 @@
+# A vX.Y.Z tag publishes the addon as a GitHub release the launcher can install: the zip from `make package`
+# (with the tag's version stamped into the TOC) and a BigWigs-packager-style release.json that marks it as the
+# WoW Forever (interface 16001) build. The website lists this repository in its sources.json and reads both.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
+      - run: make test LUA=lua5.1
+      - name: Package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          name=${GITHUB_REPOSITORY#*/}
+          version=${TAG#v}
+          sed -i "s/^## Version: .*/## Version: $version/" "$name.toc"
+          grep -qx "## Version: $version" "$name.toc"
+          make package
+          zip="$name-$version.zip"
+          test -f "dist/$zip"
+          jq -n --arg name "$name" --arg tag "$TAG" --arg zip "$zip" \
+            '{releases: [{name: $name, version: $tag, filename: $zip, nolib: false,
+                          metadata: [{flavor: "forever", interface: 16001}]}]}' > dist/release.json
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" "dist/${GITHUB_REPOSITORY#*/}-${TAG#v}.zip" dist/release.json --title "$TAG" --generate-notes

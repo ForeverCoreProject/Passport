@@ -28,3 +28,11 @@ to a ForeverCore server. The cross-tree agreements in `~/Developer/github.com/bl
 - Read only what the player's own client shows. No network calls, no automation, nothing that acts in the game.
 - Slot- and bag-keyed tables use string keys so they always encode as JSON objects.
 - Every capture change gets a test in both the modern and the classic stub (`tests/wow.lua`).
+
+## CI and release
+
+- `.github/workflows/ci.yml` runs `make test` under Lua 5.1 (the game's version) on every push and PR.
+- **Releasing is a `vX.Y.Z` tag** (the first is `v0.0.0`). `release.yml` stamps the tag's version into the TOC,
+  runs `make package`, and publishes `Passport-<version>.zip` with a `release.json` marking it as the WoW Forever
+  (interface 16001) build. The launcher's Addons tab finds it because the website lists `blairham/Passport` in its
+  `sources.json` and reads the latest release, so a new tag is all an update needs.
