@@ -51,12 +51,13 @@ the player never opened that window (bank, mailbox, a profession).
 | `position` | `{x, y, z, map, facing, zone, bind}`: world coordinates and instance map id from `UnitPosition`, the hearth's name |
 | `equipped` | `{"<slot>": item}`, the client's inventory slots `0`-`19` (`0` ammo, `1` head ... `19` tabard) |
 | `bags` | `{"<bag>": {size, item?, slots: {"<slot>": item}}}`: bag `0` the backpack, `1`-`4` the bag slots (each with its own `item`), `-2` the keyring |
-| `bank` | `{capturedAt, purchasedSlots, bags: {"-1": ..., "5": ..., ...}}`: `-1` the bank's own slots, `5`+ bank bags (with `item`) |
+| `bank` | `{capturedAt, purchasedSlots, bags: {"<container>": {kind, size, item?, slots}}}`: `kind` is `main` (the bank's own storage), `tab` (a bank tab, newer clients' `Enum.BagIndex.CharacterBankTab_N`) or `bag` (a classic bank bag, with its own `item`) |
 | `mail` | `{capturedAt, letters: [{sender, subject, money, cod, daysLeft, items: [item]}]}` |
 | `skills` | `[{name, group, rank, max}]`, every skill line (professions, secondary skills, weapons, ...) by its localized name and group |
 | `recipes` | `{"<profession name>": {capturedAt, ids: [spellId]}}`, learned recipes, read when that profession's window was open |
 | `spells` | `[spellId]`, the spellbook |
-| `talents` | `[{tab, tabName, index, tier, column, rank, maxRank, name}]`, talents with points |
+| `talents` | `[{tab, tabName, index, tier, column, rank, maxRank, name}]`, talents with points, as the classic talent API shows them (for reading; the server can't map these) |
+| `traits` | `{configId, treeIds, nodes: [{node, entry, rank}]}`: the active talent config as the server stores it on Classic 1.60 (`character_trait_entry`: traitNodeId, traitNodeEntryId, rank). Absent on a client without `C_Traits` |
 | `reputation` | `[{factionId, name, standing}]`, `standing` the absolute reputation value |
 | `quests` | `{completed: [questId], log: [{id, title, level, complete, objectives: [{text, type, finished, have, need}]}]}` |
 | `titles` | `{known: [titleId], current}` |
@@ -65,7 +66,9 @@ the player never opened that window (bank, mailbox, a profession).
 | `pet` | `{name, family, level}` when a pet was out |
 
 An **item** is `{id, link, count}`: `link` is the client's whole item string
-(`item:<id>:<enchant>:<gem1-4>:<suffix>:<unique>:<level>:...`), which carries enchants and random suffixes.
+(`item:<id>:<enchant>:<gem1-4>:<suffix>:<unique>:<level>:<spec>:<modifiersMask>:<context>:<numBonusIDs>:<bonusID>...`),
+which carries the permanent enchant and, on modern clients like Forever's, the item's bonus IDs. The server keeps
+a random suffix as a bonus list (`item_instance.bonusListIDs`), so the importer takes it from the bonus IDs.
 
 ## Compatibility
 

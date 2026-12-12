@@ -95,12 +95,33 @@ function Capture.Bags()
     return out
 end
 
-function Capture.Bank()
-    local bank = { capturedAt = now(), bags = {} }
-    bank.bags[tostring(BANK_CONTAINER or -1)] = readBag(BANK_CONTAINER or -1, false)
+-- The bank's containers on this client, in order: the bank's own storage, then any bank tabs (newer
+-- clients: Enum.BagIndex.CharacterBankTab_N), then classic bank bags. Each listed once.
+function Capture.BankContainers()
+    local out, seen = {}, {}
+    local function add(id, kind) if id and not seen[id] then seen[id] = true; out[#out + 1] = { id = id, kind = kind } end end
+    local idx = Enum and Enum.BagIndex
+    add(BANK_CONTAINER or (idx and idx.Bank) or -1, "main")
+    if idx then
+        local i = 1
+        while idx["CharacterBankTab_" .. i] do
+            add(idx["CharacterBankTab_" .. i], "tab")
+            i = i + 1
+        end
+    end
     local first = (NUM_BAG_SLOTS or 4) + 1
     for bag = first, first + (NUM_BANKBAGSLOTS or 7) - 1 do
-        if bagInventorySlot(bag) then bank.bags[tostring(bag)] = readBag(bag, true) end
+        if not seen[bag] and bagInventorySlot(bag) then add(bag, "bag") end
+    end
+    return out
+end
+
+function Capture.Bank()
+    local bank = { capturedAt = now(), bags = {} }
+    for _, c in ipairs(Capture.BankContainers()) do
+        local b = readBag(c.id, c.kind == "bag")
+        b.kind = c.kind
+        if b.size > 0 or c.kind == "main" then bank.bags[tostring(c.id)] = b end
     end
     if GetNumBankSlots then bank.purchasedSlots = GetNumBankSlots() end
     return bank
@@ -214,6 +235,27 @@ function Capture.Spells()
             for i = offset + 1, offset + count do
                 local kind, id = GetSpellBookItemInfo(i, BOOKTYPE_SPELL or "spell")
                 if kind == "SPELL" then add(id) end
+            end
+        end
+    end
+    return out
+end
+
+-- Talents as the server stores them on Classic 1.60: the active trait config's nodes with points
+-- (character_trait_entry: traitNodeId, traitNodeEntryId, rank). Nil on a client without C_Traits.
+function Capture.Traits()
+    if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and C_Traits.GetConfigInfo) then return nil end
+    local configId = C_ClassTalents.GetActiveConfigID()
+    local info = configId and C_Traits.GetConfigInfo(configId)
+    if not info then return nil end
+    local out = { configId = configId, treeIds = info.treeIDs or {}, nodes = {} }
+    for _, treeId in ipairs(info.treeIDs or {}) do
+        for _, nodeId in ipairs(C_Traits.GetTreeNodes(treeId) or {}) do
+            local n = C_Traits.GetNodeInfo(configId, nodeId)
+            local rank = n and (n.ranksPurchased or (n.activeEntry and n.activeEntry.rank)) or 0
+            if rank > 0 then
+                local entry = (n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1])
+                out.nodes[#out.nodes + 1] = { node = nodeId, entry = entry, rank = rank }
             end
         end
     end
@@ -407,6 +449,7 @@ function Capture:Now()
     snap.skills = Capture.Skills()
     snap.spells = Capture.Spells()
     snap.talents = Capture.Talents()
+    snap.traits = Capture.Traits()
     snap.reputation = Capture.Reputation()
     snap.quests = { completed = Capture.CompletedQuests(), log = Capture.QuestLog() }
     snap.titles = Capture.Titles()

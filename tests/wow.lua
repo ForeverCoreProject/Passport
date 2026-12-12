@@ -53,6 +53,10 @@ local containers = {
     [-2] = { size = 4, items = { [1] = { link(5396, "Key to Searing Gorge", "ffffff"), 1 } } },
     [-1] = { size = 24, items = { [1] = { link(18564, "Bindings of the Windseeker", "ff8000"), 1 } } },
     [5] = { size = 14, items = { [2] = { link(7076, "Essence of Earth", "1eff00"), 10 } } },
+    -- Newer clients' bank tabs (Enum.BagIndex.CharacterBankTab_N); tab 2 bought but empty, tab 3 not bought.
+    [6] = { size = 98, items = { [5] = { link(12811, "Righteous Orb", "1eff00"), 3 } } },
+    [7] = { size = 98, items = {} },
+    [8] = { size = 0, items = {} },
 }
 -- Every slot of bag 2 full: a full bag must still encode as an object keyed by slot.
 for s = 1, 16 do containers[2].items[s] = { link(2589, "Linen Cloth", "ffffff"), 20 } end
@@ -107,6 +111,17 @@ GetActionInfo = function(slot) if slot == 1 then return "spell", 403 end if slot
 
 -- Modern APIs (the Forever client) ------------------------------------------------
 function M.modern()
+    Enum = { BagIndex = { CharacterBankTab_1 = 6, CharacterBankTab_2 = 7, CharacterBankTab_3 = 8 } }
+    C_ClassTalents = { GetActiveConfigID = function() return 7001 end }
+    C_Traits = {
+        GetConfigInfo = function(id) if id == 7001 then return { ID = 7001, treeIDs = { 380 } } end end,
+        GetTreeNodes = function() return { 90001, 90002, 90003 } end,
+        GetNodeInfo = function(_, node)
+            if node == 90001 then return { ID = node, ranksPurchased = 5, activeEntry = { entryID = 91001, rank = 5 }, entryIDs = { 91001 } } end
+            if node == 90002 then return { ID = node, ranksPurchased = 1, entryIDs = { 91002, 91003 }, activeEntry = { entryID = 91003, rank = 1 } } end
+            return { ID = node, ranksPurchased = 0, entryIDs = { 91004 } }
+        end,
+    }
     C_Container = {
         GetContainerNumSlots = function(b) return containers[b] and containers[b].size or 0 end,
         GetContainerItemInfo = function(b, s)
@@ -149,6 +164,7 @@ end
 -- Classic APIs only (no C_* namespaces) ------------------------------------------------
 function M.classic()
     C_Container, C_QuestLog, C_Reputation, C_SpellBook, C_TradeSkillUI = nil, nil, nil, nil, nil
+    Enum, C_ClassTalents, C_Traits = nil, nil, nil
     GetContainerNumSlots = function(b) return containers[b] and containers[b].size or 0 end
     GetContainerItemInfo = function(b, s)
         local it = containers[b] and containers[b].items[s]
