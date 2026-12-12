@@ -208,7 +208,7 @@ GetNumBankSlots = function() return 1 end
 ATTACHMENTS_MAX_RECEIVE = 16
 
 function M.load(root)
-    local toc = io.open(root .. "/Passport.toc"):read("a")
+    local toc = io.open(root .. "/Passport.toc"):read("*a")
     for line in toc:gmatch("[^\n]+") do
         if not line:match("^%s*#") and line:match("%.lua%s*$") then
             assert(loadfile(root .. "/" .. line:gsub("\\", "/"):gsub("%s+$", "")))("Passport", {})
