@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Passport
+## Notes: Saves your character (gear, bags, bank, gold, professions, quests, reputation...) as a code you can bring to another server.
+## Author: blairham
+## Version: 0.0.0-dev
+## SavedVariables: PassportDB
+## DefaultState: enabled
+## X-License: MIT
+
+Libs\LibStub.lua
+Libs\LibDeflate.lua
+Json.lua
+Core.lua
+Codec.lua
+Capture.lua
+UI.lua
