@@ -15,12 +15,16 @@ local frame = CreateFrame("Frame")
 local handlers = {}
 P.frame = frame
 
+-- Listen for an event. Capture names both the modern and the classic spelling of some events, and a client
+-- raises an error for one it does not have (WoW: Forever has no TRADE_SKILL_UPDATE), so an unknown event is
+-- skipped: returns false, and fn is never called.
 function P:On(event, fn)
     if not handlers[event] then
+        if not pcall(frame.RegisterEvent, frame, event) then return false end
         handlers[event] = {}
-        frame:RegisterEvent(event)
     end
     table.insert(handlers[event], fn)
+    return true
 end
 
 frame:SetScript("OnEvent", function(_, event, ...)
