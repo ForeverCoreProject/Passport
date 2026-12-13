@@ -2,6 +2,8 @@
 -- professions, quests, reputation, spells, talents, macros and action bars. `modern` (the default) gives the
 -- WoW: Forever client's C_* APIs; `classic` removes them so every fallback runs instead.
 local M = { events = {}, frames = {}, timers = {} }
+-- Events the client does not have; registering one raises, as the real client does. WoW: Forever lacks this one.
+M.unknown = { TRADE_SKILL_UPDATE = true }
 
 unpack = unpack or table.unpack
 tinsert = table.insert
@@ -9,7 +11,10 @@ strmatch = string.match
 local frameMT = {}
 frameMT.__index = function(t, k)
     if k == "SetScript" then return function(self, n, fn) self.__s[n] = fn end end
-    if k == "RegisterEvent" then return function(self, e) M.events[e] = M.events[e] or {}; table.insert(M.events[e], self) end end
+    if k == "RegisterEvent" then return function(self, e)
+        if M.unknown[e] then error('Frame:RegisterEvent(): Attempt to register unknown event "' .. e .. '"') end
+        M.events[e] = M.events[e] or {}; table.insert(M.events[e], self)
+    end end
     if k == "IsShown" then return function(self) return self.__shown end end
     if k == "Show" then return function(self) self.__shown = true end end
     if k == "Hide" then return function(self) self.__shown = false end end

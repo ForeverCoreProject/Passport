@@ -12,6 +12,15 @@ W.load(root)
 local P = Passport
 local J = PassportJson
 
+------------------------------------------------------------------ events
+-- Loading got here, so Capture's TRADE_SKILL_UPDATE (unknown to this client, see wow.lua) did not raise.
+eq(P:On("TRADE_SKILL_UPDATE", function() end), false, "an event the client lacks is skipped")
+eq(W.events.TRADE_SKILL_UPDATE, nil, "and never registered")
+local heard = 0
+eq(P:On("PASSPORT_TEST_EVENT", function() heard = heard + 1 end), true, "a known event registers")
+W.fire("PASSPORT_TEST_EVENT")
+eq(heard, 1, "and its handler runs")
+
 ------------------------------------------------------------------ JSON
 eq(J.Encode({ 1, 2, 3 }), "[1,2,3]", "an array")
 eq(J.Encode({ b = 1, a = "x" }), '{"a":"x","b":1}', "an object, keys sorted")
