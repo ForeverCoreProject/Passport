@@ -22,6 +22,9 @@ on:
         type: string
 permissions:
   contents: read
+# The addon's folder and .toc name. The repository is named addon-passport, so it can't be derived from it.
+env:
+  ADDON: Passport
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -38,7 +41,7 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
         run: |
-          name=${GITHUB_REPOSITORY#*/}
+          name=$ADDON
           version=${TAG#v}
           sed -i "s/^## Version: .*/## Version: $version/" "$name.toc"
           grep -qx "## Version: $version" "$name.toc"
@@ -52,4 +55,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: gh release upload "$TAG" "dist/${GITHUB_REPOSITORY#*/}-${TAG#v}.zip" dist/release.json --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" "dist/$ADDON-${TAG#v}.zip" dist/release.json --clobber --repo "$GITHUB_REPOSITORY"
