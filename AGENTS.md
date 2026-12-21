@@ -37,7 +37,7 @@ to a ForeverCore server. The cross-tree agreements in `~/Developer/github.com/bl
   release. **Merging it is the release, and only Blair merges it**: release-please tags `vX.Y.Z`, creates the GitHub
   release, and calls `release.yml`, which stamps the version into the TOC, runs `make package` and attaches
   `Passport-<version>.zip` and a `release.json` marking it as the WoW Forever (interface 16001) build. The launcher's
-  Addons tab finds it because the website lists `TrinityForeverCore/addon-passport` in its `sources.json` and reads the latest release.
+  Addons tab finds it because the website lists `TrinityForeverCore/Passport` in its `sources.json` and reads the latest release.
   A hand-pushed tag releases nothing.
 - **PR titles are Conventional Commits** (`pr-title.yml` checks them): `feat(scope): …` is a minor bump while below
   1.0, `fix: …` a patch, `feat!: …` breaking; `docs`/`ci`/`build`/`refactor`/`test`/`chore`/`style` are left out of the
