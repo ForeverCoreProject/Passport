@@ -1,0 +1,17 @@
+# Required in every ForeverCoreProject repository. Do not remove or rename it.
+# Enforces the hard rule: https://github.com/ForeverCoreProject/.github/blob/main/BLIZZARD_IP_POLICY.md
+name: No Blizzard IP
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  no-blizzard-ip:
+    name: No Blizzard IP
+    uses: ForeverCoreProject/.github/.github/workflows/no-blizzard-ip.yml@main
